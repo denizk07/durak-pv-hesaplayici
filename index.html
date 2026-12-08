@@ -12,11 +12,15 @@
    PICTURE: dört temsilî günün durak güç eğrileri
    COLOUR and TYPE: alüminyum zemin, siyah mürekkep, turuncu ibre; Geist
    LAYOUT: üstte girdi + gösterge, altta grafik ve tablolar */
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111214,#ecedef);--mut:light-dark(#5d6168,#9ea3ab);--card:light-dark(#f6f6f7,#1d1f22);--line:light-dark(#cdd0d5,#2e3136);--acc:#ff4f00;--ok:light-dark(#1d7a4e,#3cc28f);--no:light-dark(#c2361b,#ff7a5c);
+:root{color-scheme:light dark;--bg:light-dark(#eef1f4,#141517);--zemin2:light-dark(#e6dcc8,#201d18);--ink:light-dark(#111214,#ecedef);--mut:light-dark(#5d6168,#9ea3ab);--card:light-dark(#f6f6f7,#1d1f22);--line:light-dark(#cdd0d5,#2e3136);--acc:#ff4f00;--ok:light-dark(#1d7a4e,#3cc28f);--no:light-dark(#c2361b,#ff7a5c);
+--sky1:light-dark(#bfe1fb,#0d1b33);--sky2:light-dark(#fde9c8,#1b2a45);--sun:light-dark(#ffb42e,#ffd77a);--tepe1:light-dark(#a9d4a4,#1d3a3a);--tepe2:light-dark(#7fbf86,#183030);--heroInk:light-dark(#0f2a4a,#f1f4f8);--heroMut:light-dark(#2f4b6b,#b9c6d8);--chip:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.12));
+--pv:light-dark(#1e4f9a,#2c5fae);--pvCizgi:light-dark(#7fb0ec,#8fb8ef);--pvKenar:light-dark(#10305f,#0a1d3a);--cati:light-dark(#4b5563,#59626f);--kolon:light-dark(#6b7280,#7b8592);--peron:light-dark(#cfd3d9,#3a4150);
+--trenUst:light-dark(#ffffff,#e9edf2);--trenAlt:light-dark(#dfe5ec,#b9c2cd);--trenKenar:light-dark(#8a96a6,#5b6675);--cam:light-dark(#1f2f45,#0e1826);--serit:light-dark(#e8590c,#ff7a33);--kapi:light-dark(#c8d0da,#9aa5b3);--teker:light-dark(#2b3440,#11161d);
+--tank:light-dark(#dcefe5,#1f4a3a);--tankKenar:light-dark(#0f7a52,#5fd3a3);--ray:light-dark(#545b66,#2a2f37);--zemin:light-dark(#c9b99a,#2a2620);
 --d0:light-dark(#2a6fdb,#4f8ef5);--d1:light-dark(#1f9e6e,#25a070);--d2:light-dark(#e8590c,#e06428);--d3:light-dark(#8e44ad,#a46fd0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:linear-gradient(180deg,var(--zemin2) 0,var(--bg) 520px) no-repeat,var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(22px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:600;text-wrap:balance}
 h2{font-size:20px;margin:0 0 12px;font-weight:600}
@@ -25,21 +29,75 @@ h2{font-size:20px;margin:0 0 12px;font-weight:600}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}
-th{font-weight:500;color:var(--mut);font-size:13px}
+th{font-weight:500;color:var(--mut);font-size:13px;background:light-dark(#f1f5f9,#23262b)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--card:light-dark(#ffffff,#1d1f22)}
 </style>
 </head>
 <body>
 
-<header class="band" style="padding-bottom:8px">
-<h1>Durak peron çatısında PV ile hidrojen: tek yön sefer hesabı</h1>
-<p class="mut" style="margin:0">Durakların ölçülerini girin, istediğiniz günleri seçin, varsa durağın hava verisini yükleyin; panel sayısı, günlük üretim ve Bursa → Osmaneli seferinin yapılıp yapılamayacağı anında hesaplanır.</p>
+<style>
+.hero{position:relative;background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 100%);overflow:hidden}
+.hero .metin{max-width:1240px;margin:0 auto;padding:clamp(26px,4vw,52px) max(5vw,16px) 0;position:relative;z-index:2}
+.hero h1{color:var(--heroInk);max-width:20ch}
+.hero p{color:var(--heroMut);max-width:62ch;margin:0;font-size:16px}
+.hero .rozet{display:inline-flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.hero .rozet span{font-size:13px;font-weight:500;padding:5px 10px;border-radius:999px;background:var(--chip);color:var(--heroInk)}
+.hero svg{display:block;width:100%;height:clamp(170px,26vw,330px);margin-top:-10px}
+@media(max-width:600px){.hero svg{height:180px}}
+.tren{animation:gir 2.6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes gir{from{transform:translateX(-900px)}to{transform:translateX(0)}}
+</style>
+<header class="hero">
+  <div class="metin">
+    <h1>Durak peron çatısında PV ile hidrojen: tek yön sefer hesabı</h1>
+    <p>Durakların ölçülerini girin, istediğiniz günleri seçin, varsa durağın hava verisini yükleyin; panel sayısı, günlük üretim ve Bursa → Osmaneli seferinin yapılıp yapılamayacağı anında hesaplanır.</p>
+    <div class="rozet"><span>☀ Peron çatısında PV</span><span>⚡ Elektrolizör</span><span>H₂ Yakıt hücreli hızlı tren</span></div>
+  </div>
+  <svg viewBox="0 0 1200 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="gunes" cx="50%" cy="50%" r="50%"><stop offset="0" style="stop-color:var(--sun)"/><stop offset=".55" style="stop-color:var(--sun);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--sun);stop-opacity:0"/></radialGradient>
+      <linearGradient id="govde" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--trenUst)"/><stop offset="1" style="stop-color:var(--trenAlt)"/></linearGradient>
+      <pattern id="hucre" width="22" height="12" patternUnits="userSpaceOnUse" patternTransform="skewX(-28)"><rect width="22" height="12" style="fill:var(--pv)"/><path d="M11 0V12M0 6H22" style="stroke:var(--pvCizgi)" stroke-width="1"/><rect width="22" height="12" fill="none" style="stroke:var(--pvKenar)" stroke-width="1.4"/></pattern>
+    </defs>
+    <g style="fill:var(--sun)"><circle cx="1040" cy="118" r="92" opacity=".10"/><circle cx="1040" cy="118" r="68" opacity=".16"/><circle cx="1040" cy="118" r="48" opacity=".25"/></g>
+    <circle cx="1040" cy="118" r="32" style="fill:var(--sun)"/>
+    <path d="M0 210 C160 160 300 190 430 170 S700 120 860 160 S1080 150 1200 130 V330 H0Z" style="fill:var(--tepe1)"/>
+    <path d="M0 240 C200 210 360 236 560 216 S900 200 1200 212 V330 H0Z" style="fill:var(--tepe2)"/>
+    <!-- peron catisi + PV -->
+    <g>
+      <rect x="110" y="176" width="700" height="9" rx="2" style="fill:var(--cati)"/>
+      <path d="M118 176 L132 152 H800 L786 176Z" fill="url(#hucre)"/>
+      <path d="M118 176 L132 152 H800 L786 176Z" fill="none" style="stroke:var(--pvKenar)" stroke-width="1.5"/>
+      <g style="fill:var(--kolon)"><rect x="150" y="185" width="7" height="86"/><rect x="330" y="185" width="7" height="86"/><rect x="510" y="185" width="7" height="86"/><rect x="690" y="185" width="7" height="86"/></g>
+      <rect x="100" y="271" width="720" height="10" style="fill:var(--peron)"/>
+    </g>
+    <!-- H2 deposu -->
+    <g transform="translate(1062 222)">
+      <rect x="0" y="0" width="92" height="36" rx="18" style="fill:var(--tank);stroke:var(--tankKenar)" stroke-width="2"/>
+      <rect x="14" y="36" width="6" height="14" style="fill:var(--kolon)"/><rect x="72" y="36" width="6" height="14" style="fill:var(--kolon)"/>
+      <text x="46" y="24" text-anchor="middle" font-size="16" font-weight="600" style="fill:var(--tankKenar)" font-family="Geist,system-ui,sans-serif">H₂</text>
+    </g>
+    <!-- tren -->
+    <g class="tren">
+      <path d="M-40 224 H880 C935 224 978 238 1004 256 C1014 263 1012 272 1000 274 H-40Z" fill="url(#govde)" style="stroke:var(--trenKenar)" stroke-width="1.5"/>
+      <path d="M-40 236 H905 C930 236 950 241 962 248 L950 252 H-40Z" style="fill:var(--cam)"/>
+      <path d="M-40 260 H985 C990 262 990 264 986 265 H-40Z" style="fill:var(--serit)"/>
+      <g style="fill:var(--kapi)"><rect x="120" y="238" width="16" height="32" rx="3"/><rect x="420" y="238" width="16" height="32" rx="3"/><rect x="720" y="238" width="16" height="32" rx="3"/></g>
+      <rect x="380" y="213" width="300" height="11" rx="5" style="fill:var(--tank);stroke:var(--tankKenar)" stroke-width="1.2"/>
+      <g style="fill:var(--teker)"><circle cx="60" cy="277" r="7"/><circle cx="84" cy="277" r="7"/><circle cx="380" cy="277" r="7"/><circle cx="404" cy="277" r="7"/><circle cx="660" cy="277" r="7"/><circle cx="684" cy="277" r="7"/><circle cx="900" cy="277" r="7"/><circle cx="924" cy="277" r="7"/></g>
+    </g>
+    <rect x="0" y="284" width="1200" height="5" style="fill:var(--ray)"/>
+    <rect x="0" y="289" width="1200" height="41" style="fill:var(--zemin)"/>
+  </svg>
 </header>
+
 
 <style>
 .ust{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px}
 @media(max-width:860px){.ust{grid-template-columns:minmax(0,1fr)}}
-.kart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.kart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 1px 2px rgba(15,42,74,.06),0 6px 20px rgba(15,42,74,.06)}
+.kart>h2,.kart>.bas h2{display:flex;align-items:center;gap:10px}.kart>h2::before,.kart>.bas h2::before{content:"";width:6px;height:20px;border-radius:3px;background:linear-gradient(var(--sun),var(--serit))}
 .girdi td,.girdi th{padding:6px 6px}
 .girdi td:nth-child(2),.girdi td:nth-child(3){width:96px}
 .dosya{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px}
