@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Durak PV Hesaplayıcı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sakin, teknik, hesap cetveli gibi
+   IDEA: ölçü aleti — girdiler solda, sonuç göstergesi büyük ve sağda
+   PICTURE: dört temsilî günün durak güç eğrileri
+   COLOUR and TYPE: alüminyum zemin, siyah mürekkep, turuncu ibre; Geist
+   LAYOUT: üstte girdi + gösterge, altta grafik ve tablolar */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111214,#ecedef);--mut:light-dark(#5d6168,#9ea3ab);--card:light-dark(#f6f6f7,#1d1f22);--line:light-dark(#cdd0d5,#2e3136);--acc:#ff4f00;--ok:light-dark(#1d7a4e,#3cc28f);--no:light-dark(#c2361b,#ff7a5c);
+--d0:light-dark(#2a6fdb,#4f8ef5);--d1:light-dark(#1f9e6e,#25a070);--d2:light-dark(#e8590c,#e06428);--d3:light-dark(#8e44ad,#a46fd0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:600;text-wrap:balance}
+h2{font-size:20px;margin:0 0 12px;font-weight:600}
+.mut{color:var(--mut);font-size:14px}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-weight:500;color:var(--mut);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:8px">
+<h1>Durak peron çatısında PV ile hidrojen: tek yön sefer hesabı</h1>
+<p class="mut" style="margin:0">Durakların ölçülerini girin, istediğiniz günleri seçin, varsa durağın hava verisini yükleyin; panel sayısı, günlük üretim ve Bursa → Osmaneli seferinin yapılıp yapılamayacağı anında hesaplanır.</p>
+</header>
+
+<style>
+.ust{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px}
+@media(max-width:860px){.ust{grid-template-columns:minmax(0,1fr)}}
+.kart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.girdi td,.girdi th{padding:6px 6px}
+.girdi td:nth-child(2),.girdi td:nth-child(3){width:96px}
+.dosya{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px}
+.dosya label{position:relative;display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;white-space:nowrap;background:var(--bg)}
+.dosya label:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.dosya input{position:absolute;opacity:0;width:1px;height:1px}
+.dosya .kay{color:var(--mut);overflow-wrap:anywhere}
+.dosya button{min-height:36px;padding:0 10px;font-size:13px}
+.tarih{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.tarih{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tarih label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.tarih label span{display:flex;align-items:center;gap:6px}
+.tarih input{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.uyari{color:var(--no);font-size:13px;margin:-4px 0 10px}
+.girdi input{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;text-align:right;font-variant-numeric:tabular-nums}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hizli{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.hizli label{font-size:13px;color:var(--mut);display:grid;gap:4px}
+.hizli input{width:96px;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;text-align:right}
+button{font:inherit;font-weight:500;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ikincil{background:transparent;color:var(--ink);border-color:var(--line)}
+.gost{display:grid;gap:10px}
+.satir{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.nokta{width:12px;height:12px;border-radius:50%}
+.gun{font-weight:500}
+.gun small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.buyuk{font-size:clamp(26px,3.2vw,36px);font-weight:600;line-height:1;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.buyuk small{font-size:14px;font-weight:500;color:var(--mut)}
+.etiket{font-size:13px;font-weight:500;white-space:nowrap}
+.e-ok{color:var(--ok)}.e-no{color:var(--no)}
+.ozet{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 14px;font-size:14px;color:var(--mut)}
+.ozet b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+<section class="band" style="padding-top:12px">
+<div class="ust">
+  <div class="kart">
+    <h2>Durak ölçüleri</h2>
+    <div class="scroll"><table class="girdi">
+      <thead><tr><th>Durak</th><th class="num">Uzunluk (m)</th><th class="num">Genişlik (m)</th><th>Hava verisi</th></tr></thead>
+      <tbody id="girdiler"></tbody>
+    </table></div>
+    <div class="hizli">
+      <label>Uzunluk (m)<input id="hL" type="number" step="0.1" min="0" value="200"></label>
+      <label>Genişlik (m)<input id="hW" type="number" step="0.1" min="0" value="5"></label>
+      <button id="uygula" type="button">Hepsine uygula</button>
+      <button id="sifirla" type="button" class="ikincil">200 × 5'e dön</button>
+    </div>
+  </div>
+  <div class="kart">
+    <h2>Bir sefer için kaç günlük üretim gerekiyor?</h2><div id="uyari" class="uyari" hidden></div>
+    <div class="ozet" id="ozet"></div>
+    <div class="gost" id="gosterge"></div>
+    <p class="mut" style="margin:12px 0 0">Gün sayısı, ilk dört durakta (Osmaneli hariç) kaç günlük üretim biriktirilirse hiçbir bölümde tankın boşalmayacağını gösterir. 1'in altı: tek günlük üretim yeterli.</p>
+  </div>
+</div>
+<div class="kart" style="margin-top:20px">
+  <div class="bas"><h2 style="margin:0">Hesaplanan günler (2025)</h2><button id="tSifirla" type="button" class="ikincil">4 temsilî güne dön</button></div>
+  <div class="tarih" id="tarihler"></div>
+  <p class="mut" style="margin:10px 0 0" id="yukDurum">Yıllık hava verileri yükleniyor…</p>
+</div>
+</section>
+
+<style>
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.lej{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:6px 0 0}
+.lej span{display:inline-flex;align-items:center;gap:6px}
+.lej i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.ipucu{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;white-space:nowrap;z-index:2}
+.bas{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px;margin-bottom:6px}
+select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="kart">
+    <div class="bas">
+      <div><h2 style="margin:0">Bir durağın PV gücü (15 dakikalık)</h2><span class="mut" id="figKay"></span></div>
+      <label class="mut">Durak <select id="durakSec"></select></label>
+    </div>
+    <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Dört temsilî günde durak PV gücü"></svg><div class="ipucu" id="ipucu"></div></div>
+    <div class="lej" id="lej"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="kart">
+    <h2>Duraklara göre panel ve günlük üretim</h2>
+    <div class="scroll"><table id="t1"></table></div>
+    <p class="mut" style="margin:10px 0 0">Hücreler: günlük PV enerjisi (kWh) / üretilen H₂ (kg).</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="kart">
+    <h2>Tek günlük üretimle trenin durağa varışta tankında kalan H₂ (kg)</h2>
+    <div class="scroll"><table id="t2"></table></div>
+    <p class="mut" style="margin:10px 0 0">Bölüm tüketimleri: Bursa–Gürsu <span id="s0"></span>, Gürsu–Havalimanı <span id="s1"></span>, Havalimanı–Yenişehir <span id="s2"></span>, Yenişehir–Osmaneli <span id="s3"></span>; toplam <span id="sT"></span> kg (yakıt hücresi payı, batarya ve rejenerasyon dahil optimizasyon çıktısı).</p>
+  </div>
+</section>
+
+<style>
+.ef{display:flex;flex-wrap:wrap;align-items:end;gap:8px 14px;margin:0 0 10px}
+.ef label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.ef input{width:110px;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;text-align:right}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="kart">
+    <h2>Eksik hidrojen dışarıdan alınırsa: önlenen CO₂ (tek sefer)</h2>
+    <div class="ef"><label>Gri H₂ emisyon faktörü (kg CO₂/kg H₂)<input id="ef" type="number" step="0.5" min="0" value="10"></label><span class="mut">Karşılaştırma: seferin tamamı gri hidrojenle yapılsaydı <b id="tumGri"></b> kg CO₂.</span></div>
+    <div class="scroll"><table id="t3"></table></div>
+    <p class="mut" style="margin:10px 0 0">Dışarıdan H₂: tankın hiçbir bölümde boşalmaması için gereken en az miktar, yani yol boyunca en büyük açık. Bu hidrojen eksik kalan durakta (en geç açığın oluştuğu durakta) alınır. PV'den H₂: seferde harcanan 92 kg'ın geri kalanı. Duraklarda üretilip bu seferde harcanamayan hidrojen Osmaneli'de tankta kalır ve sonraki sefere aktarılır. Eksik kısmın şebeke elektriğiyle elektrolizden alınması salımı azaltmaz, artırır.</p>
+  </div>
+</section>
+
+<style>
+.eko-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px;margin:0 0 14px}
+.eko-g label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.eko-g input[type=number]{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;text-align:right}
+.eko-g .kutu{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);min-height:44px;align-self:end}
+.eko-g .kutu input{width:20px;height:20px}
+.eko-ozet{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0 0 14px}
+.eko-ozet div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.eko-ozet b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15}
+.eko-ozet span{font-size:13px;color:var(--mut)}
+.alt-b{margin:18px 0 8px;font-size:16px;font-weight:600}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="kart">
+    <h2>Ekonomik analiz (tek sefer üzerinden)</h2>
+    <p class="mut" style="margin:-4px 0 14px">Fiyatları girin. Karşılaştırma: <b>A</b> — peron çatısında PV + elektrolizör, eksik hidrojen dışarıdan; <b>B</b> — hidrojenin tamamı dışarıdan (gri). Yakıt hücresi iki tarafta da vardır.</p>
+    <div class="eko-g">
+      <label>PV sistemi ($/kWp)<input type="number" min="0" step="1" id="ePV" value="547"></label>
+      <label>Elektrolizör ($/kW)<input type="number" min="0" step="1" id="eEL" value="1400"></label>
+      <label>Elektrolizör gücü (PV gücünün %)<input type="number" min="1" max="200" step="5" id="eELR" value="100"></label>
+      <label>Durak H₂ deposu ($/kg)<input type="number" min="0" step="1" id="eDP" value="414"></label>
+      <label>Kompresör + dolum (durak başına, $)<input type="number" min="0" step="1" id="eKP" value="0"></label>
+      <label>Yakıt hücresi ($/kW)<input type="number" min="0" step="1" id="eFC" value="300"></label>
+      <label>Yakıt hücresi adedi<input type="number" min="0" step="1" id="eFCn" value="54"></label>
+      <label>Bir yakıt hücresinin gücü (kW)<input type="number" min="0" step="1" id="eFCp" value="100"></label>
+      <label>Dışarıdan H₂ fiyatı ($/kg)<input type="number" min="0" step="0.1" id="eH2" value="6"></label>
+      <label>Karbon fiyatı ($/t CO₂, isteğe bağlı)<input type="number" min="0" step="1" id="eCP" value="0"></label>
+      <label class="kutu"><input type="checkbox" id="eOsm"> Osmaneli'yi yatırıma dahil et</label>
+    </div>
+    <div id="ekoBos" class="mut">Sonuçlar için en az PV, elektrolizör ve dışarıdan H₂ fiyatını girin.</div>
+    <div id="ekoSon" hidden>
+      <div class="eko-ozet" id="ekoOzet"></div>
+      <div class="alt-b">Yatırım maliyeti</div>
+      <div class="scroll"><table id="t4"></table></div>
+      <div class="alt-b">Sefer başına hidrojen maliyeti ve geri ödeme</div><p class="mut" style="margin:0 0 8px">Ana sonuç, seçilen 4 temsilî günün ortalamasıdır (seferlerin mevsimlere eşit dağıldığı kabul edilir). Gün satırları, bütün seferlerin o gün gibi geçmesi durumunu gösterir.</p>
+      <div class="scroll"><table id="t5"></table></div>
+      <div class="alt-b">Sefer sayısına göre toplam maliyet (4 günün ortalaması)</div>
+      <div class="fig" id="ekoFig" style="min-height:280px"><svg id="ekoSvg" role="img" aria-label="Sefer sayısına göre toplam maliyet"></svg></div>
+      <div class="lej"><span><i style="background:var(--d1)"></i>A — peron çatısında PV</span><span><i style="background:var(--d2)"></i>B — hidrojenin tamamı dışarıdan</span></div>
+      <p class="mut" style="margin:10px 0 0">Durak deposu: temsilî günlerde gereken birikim süresi × durağın günlük üretimi (en büyüğü). Elektrolizör gücü PV gücünün girilen yüzdesi kadardır; PV gücü bunu aştığında fazlası hidrojene dönüştürülemez ve üretim tablolarına da yansır. Basit geri ödeme: faiz, bakım-işletme ve verim kaybı dahil değildir. Karbon fiyatı: karbon vergisi veya emisyon ticaretinde 1 ton CO₂ için ödenen bedel; girilirse dışarıdan alınan gri hidrojenin salımı da maliyete eklenir.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details ul{margin:10px 0 0;padding-left:20px}details li{margin:4px 0}
+</style>
+<section class="band" style="padding-top:0">
+  <details>
+    <summary>Kabuller ve denklemler</summary>
+    <ul>
+      <li>Panel: GSE HC 600 TC-G2G, 2278 × 1134 mm, P<sub>STC</sub> = 0,6 kW, NOCT = 45 °C, γ = −0,28 %/°C. Paneller çatıya paralel; aralarında 1,27 cm kelepçe boşluğu.</li>
+      <li>Panel sayısı: N = ⌊(W+g)/(a+g)⌋ · ⌊(L+g)/(b+g)⌋, dikey ve yatay yerleşimden büyük olanı alınır.</li>
+      <li>T<sub>cell</sub> = T<sub>a</sub> + (NOCT − 20)/800 · GTI; p = P<sub>STC</sub> · η<sub>sys</sub> · GTI/1000 · [1 + γ (T<sub>cell</sub> − 25)], η<sub>sys</sub> = 0,90.</li>
+      <li>Hidrojen: m = E / e<sub>eff</sub>, e<sub>eff</sub> = 54 kWh/kg (elektroliz 52,5 + sıkıştırma 1,5). Elektrolizör her güçte çalışabilir kabul edilmiştir.</li>
+      <li>Hava verisi: her durak için Solcast 2025 verisi (35° eğim, güney, 15 dakikalık); Osmaneli için Bursa verisi kullanılır (Osmaneli'nin hidrojeni tek yön seferde kullanılmaz). Durağa dosya yüklenirse o dosya kullanılır. Dosyada <code>air_temp</code>, <code>gti</code> ve <code>period_end</code> (UTC) sütunları bulunmalıdır; zaman Türkiye saatine (UTC+3) çevrilir ve gün, ay-gün eşleşmesiyle seçilir.</li>
+      <li>Önlenen CO₂: eksik hidrojenin gri (doğal gazdan) hidrojen olarak alındığı kabul edilir; m<sub>dış</sub> = max(0, −min<sub>k</sub> S<sub>k</sub>), m<sub>PV</sub> = 92 − m<sub>dış</sub>, ΔCO₂ = m<sub>PV</sub> · EF, varsayılan EF = 10 kg CO₂/kg H₂ (IEA: 10–12).</li><li>Varış kontrolü: S<sub>k+1</sub> = S<sub>k</sub> + M<sub>k</sub> − m<sub>k</sub>, S<sub>1</sub> = 0; gereken gün sayısı n = max<sub>k</sub> (Σm / ΣM).</li>
+    </ul>
+  </details>
+  <p class="mut" style="margin:14px 0 0">Girilen ölçüler, tarihler ve yüklenen hava verileri yalnızca bu tarayıcıda hatırlanır.</p>
+</section>
+
+<script>const VERI={"ilk":{"bursa":{"12-14":{"gti":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,21,121,174,276,366,439,500,557,608,654,694,730,762,791,814,696,678,562,318,252,222,216,299,485,472,229,141,115,116,98,88,114,135,34,20,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ta":[8.8,8.7,8.6,8.5,8.4,8.5,8.5,8.6,8.6,8.5,8.4,8.3,8.3,8.2,8.1,8.0,7.9,7.7,7.4,7.2,7.1,7.1,7.1,7.1,7.1,7.0,6.9,6.8,6.8,6.9,6.9,7.0,7.0,7.1,7.1,7.2,7.2,7.1,7.1,7.0,7.2,7.4,7.8,8.0,8.3,8.5,8.7,8.9,9.1,9.4,9.6,9.9,10.1,10.2,10.3,10.4,10.5,10.5,10.6,10.6,10.6,10.6,10.7,10.7,10.6,10.5,10.3,10.2,10.0,9.9,9.8,9.7,9.5,9.2,9.0,8.7,8.6,8.5,8.5,8.4,8.4,8.3,8.2,8.1,8.1,8.0,7.9,7.8,7.8,7.7,7.6,7.5,7.5,7.5,7.4,7.4]},"05-31":{"gti":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,26,47,69,87,115,146,175,210,249,295,347,395,446,465,533,529,525,579,696,807,822,858,826,855,871,727,671,705,887,766,822,879,815,701,841,861,820,699,552,488,565,398,316,297,309,341,327,285,226,182,146,104,78,71,50,23,9,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ta":[15.8,15.6,15.3,15.1,14.9,14.8,14.6,14.5,14.4,14.4,14.4,14.4,14.4,14.2,14.2,14.0,14.0,14.1,14.2,14.3,14.3,14.3,14.4,14.4,14.5,14.6,14.7,14.8,15.1,15.5,15.8,16.2,16.6,16.9,17.3,17.6,17.9,18.2,18.4,18.7,18.9,19.2,19.5,19.8,19.9,20.0,20.1,20.2,20.3,20.4,20.5,20.6,20.7,20.7,20.6,20.6,20.6,20.6,20.5,20.5,20.5,20.5,20.4,20.4,20.4,20.3,20.3,20.2,20.2,20.1,20.1,20.0,19.9,19.6,19.3,19.0,18.8,18.4,18.2,17.8,17.6,17.4,17.2,17.0,16.8,16.7,16.6,16.5,16.3,16.1,15.9,15.7,15.5,15.4,15.3,15.2]},"07-18":{"gti":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,14,30,46,62,77,97,140,186,236,287,340,392,445,497,547,595,641,684,726,764,799,831,858,882,901,917,928,931,920,935,928,918,903,883,859,829,795,758,719,678,635,590,543,494,444,394,343,294,245,197,159,114,79,55,44,34,18,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ta":[24.2,23.7,23.3,22.8,22.5,22.4,22.3,22.2,22.1,22.1,22.0,22.0,22.0,22.0,22.1,22.1,22.0,22.0,21.9,21.8,21.8,22.0,22.1,22.3,22.4,22.4,22.5,22.5,22.7,23.1,23.6,24.0,24.3,24.5,24.8,25.0,25.2,25.4,25.5,25.7,26.0,26.5,26.9,27.4,27.7,27.9,28.2,28.4,28.7,29.0,29.3,29.6,29.9,30.0,30.1,30.2,30.3,30.3,30.2,30.2,30.2,30.2,30.3,30.3,30.2,30.1,29.9,29.8,29.6,29.5,29.4,29.3,29.1,29.0,28.8,28.7,28.4,27.9,27.5,27.0,26.6,26.3,26.0,25.7,25.4,25.2,24.9,24.7,24.4,24.1,23.8,23.5,23.3,23.3,23.3,23.3]},"11-13":{"gti":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,15,30,85,207,323,423,495,563,618,669,706,753,796,829,856,873,752,591,503,445,522,586,655,743,705,677,781,741,697,648,596,541,481,418,353,279,205,88,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ta":[11.6,11.8,11.8,12.0,12.0,11.9,11.8,11.7,11.7,11.7,11.6,11.6,11.5,11.3,11.1,10.9,10.7,10.5,10.3,10.1,10.0,10.0,9.9,9.9,9.8,9.7,9.6,9.5,9.4,9.3,9.3,9.2,9.3,9.5,9.8,10.0,10.3,10.7,11.0,11.4,11.9,12.5,13.1,13.7,14.1,14.3,14.4,14.6,14.8,15.2,15.5,15.8,15.9,15.9,15.8,15.8,15.8,15.8,15.8,15.8,15.8,15.7,15.6,15.5,15.4,15.1,14.9,14.6,14.4,14.1,13.8,13.5,13.4,13.3,13.3,13.2,13.1,12.8,12.5,12.2,11.9,11.8,11.6,11.5,11.3,11.2,11.0,10.9,10.7,10.4,10.2,9.9,9.8,9.7,9.7,9.6]}},"gursu":{"12-14":{"gti":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,23,78,171,171,207,289,371,462,527,594,646,683,716,792,814,811,783,753,745,664,596,520,319,252,186,137,106,76,69,64,53,33,22,11,13,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ta":[7.2,7.1,7.0,6.9,6.9,7.0,7.0,7.1,7.1,7.0,6.9,6.8,6.8,6.7,6.7,6.6,6.5,6.2,6.0,5.7,5.6,5.6,5.5,5.5,5.5,5.4,5.3,5.2,5.2,5.2,5.1,5.1,5.1,5.2,5.2,5.3,5.3,5.2,5.2,5.1,5.3,5.6,5.9,6.2,6.5,6.8,7.0,7.3,7.5,7.7,8.0,8.2,8.4,8.6,8.7,8.9,9.0,9.1,9.1,9.2,9.2,9.2,9.3,9.3,9.2,9.1,8.9,8.8,8.7,8.7,8.6,8.6,8.5,8.3,8.0,7.8,7.7,7.6,7.4,7.4,7.3,7.2,7.1,7.0,7.0,6.9,6.8,6.7,6.7,6.7,6.6,6.6,6.5,6.4,6.3,6.2]},"05-31":{"gti":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,24,37,52,69,91,110,133,148,172,211,243,293,347,411,506,586,641,681,710,734,739,754,775,781,801,797,753,712,644,565,480,411,376,307,404,323,273,315,275,281,264,216,230,219,217,191,176,174,167,151,138,103,67,51,36,21,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ta":[14.1,14.0,13.9,13.8,13.6,13.6,13.5,13.4,13.3,13.3,13.3,13.3,13.2,13.1,12.9,12.8,12.7,12.8,12.9,13.0,13.0,13.0,13.0,13.0,13.0,13.0,13.1,13.1,13.3,13.7,14.2,14.6,15.0,15.4,15.8,16.2,16.5,16.7,17.0,17.2,17.4,17.7,17.9,18.2,18.4,18.5,18.6,18.7,18.9,19.0,19.1,19.2,19.3,19.3,19.3,19.3,19.3,19.3,19.3,19.3,19.3,19.3,19.3,19.3,19.3,19.3,19.2,19.2,19.2,19.1,19.0,18.9,18.8,18.5,18.2,17.9,17.6,17.3,16.9,16.6,16.3,16.0,15.8,15.5,15.3,15.2,15.1,15.0,14.8,14.8,14.6,14.6,14.5,14.4,14.3,14.2]},"07-18":{"gti":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,15,30,48,62,80,105,143,191,241,293,344,399,453,505,556,604,651,695,736,775,807,823,865,868,893,924,917,913,912,906,891,883,871,845,815,783,756,731,682,635,585,547,496,457,411,356,303,260,224,189,156,126,100,62,49,33,16,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ta":[23.8,23.3,22.8,22.3,22.0,21.8,21.7,21.5,21.4,21.3,21.2,21.1,21.1,21.0,21.0,20.9,20.8,20.8,20.7,20.6,20.5,20.6,20.7,20.8,20.9,21.0,21.2,21.3,21.7,22.3,23.0,23.6,24.0,24.3,24.6,24.9,25.1,25.3,25.5,25.7,26.0,26.6,27.0,27.6,27.9,28.2,28.4,28.7,28.9,29.2,29.4,29.7,29.9,30.1,30.3,30.5,30.6,30.6,30.5,30.5,30.5,30.4,30.4,30.3,30.2,30.1,29.9,29.8,29.7,29.6,29.4,29.4,29.2,29.1,28.9,28.8,28.4,27.9,27.4,26.9,26.4,26.0,25.5,25.1,24.8,24.4,24.2,23.9,23.6,23.2,23.0,22.7,22.5,22.5,22.4,22.4]},"11-13":{"gti":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,17,29,38,56,72,92,129,240,430,618,575,300,487,664,710,737,769,759,690,707,648,509,340,255,247,216,216,183,143,120,131,118,112,92,79,72,74,38,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ta":[10.2,10.3,10.4,10.5,10.5,10.4,10.4,10.3,10.3,10.2,10.2,10.1,10.0,9.9,9.7,9.6,9.4,9.1,8.9,8.6,8.5,8.4,8.4,8.3,8.3,8.2,8.1,8.0,8.0,7.9,7.8,7.7,7.8,8.1,8.3,8.6,8.9,9.3,9.8,10.2,10.7,11.3,12.0,12.6,13.0,13.2,13.4,13.6,13.8,14.0,14.3,14.5,14.6,14.6,14.7,14.7,14.7,14.8,14.8,14.9,14.8,14.8,14.6,14.6,14.4,14.1,13.8,13.5,13.3,13.0,12.7,12.4,12.3,12.2,12.2,12.1,12.0,11.7,11.5,11.2,11.1,11.0,10.9,10.8,10.7,10.6,10.4,10.3,10.1,9.8,9.6,9.3,9.2,9.0,9.0,8.9]}},"havalimani":{"12-14":{"gti":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,21,83,88,55,71,89,125,191,235,270,251,324,413,614,723,781,850,858,856,842,738,494,331,239,191,171,145,158,150,123,86,55,39,40,40,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ta":[8.2,8.1,7.9,7.8,7.7,7.8,7.8,7.9,7.9,7.8,7.7,7.6,7.6,7.5,7.5,7.4,7.2,7.0,6.7,6.4,6.2,6.2,6.1,6.1,6.1,6.0,5.9,5.8,5.8,5.7,5.6,5.5,5.5,5.6,5.6,5.7,5.7,5.7,5.7,5.7,5.9,6.1,6.4,6.8,7.0,7.3,7.5,7.8,8.0,8.2,8.4,8.6,8.8,9.0,9.2,9.4,9.6,9.7,9.8,9.9,10.0,10.0,10.1,10.1,10.1,10.0,9.9,9.8,9.8,9.7,9.6,9.5,9.4,9.2,9.1,8.9,8.8,8.6,8.5,8.5,8.4,8.4,8.3,8.3,8.2,8.2,8.0,8.0,7.9,7.9,7.9,7.9,7.8,7.8,7.7,7.6]},"05-31":{"gti":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,27,38,52,66,82,87,96,100,129,181,208,249,324,362,412,592,695,720,663,617,547,574,644,610,541,547,475,340,269,220,257,353,411,505,693,775,645,580,603,603,608,589,546,499,443,388,335,276,220,175,136,94,60,25,23,13,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ta":[14.7,14.7,14.6,14.6,14.6,14.5,14.4,14.3,14.3,14.3,14.3,14.3,14.2,14.1,13.9,13.8,13.7,13.8,13.8,13.9,13.9,13.9,13.9,13.9,13.9,13.8,13.7,13.6,13.8,14.2,14.6,15.0,15.4,15.9,16.4,16.9,17.2,17.5,17.7,18.0,18.3,18.6,19.0,19.3,19.6,19.8,19.9,20.1,20.3,20.5,20.8,21.0,21.1,21.2,21.2,21.3,21.3,21.3,21.4,21.4,21.4,21.4,21.4,21.4,21.4,21.3,21.3,21.2,21.1,21.0,20.8,20.7,20.4,20.1,19.8,19.5,19.1,18.7,18.2,17.8,17.5,17.3,17.0,16.8,16.6,16.5,16.3,16.2,16.0,15.7,15.4,15.1,15.0,15.0,15.0,15.0]},"07-18":{"gti":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,16,32,52,66,81,108,158,194,243,299,352,397,461,513,564,614,661,705,746,784,819,850,877,899,917,931,941,948,950,946,939,926,909,888,862,832,797,759,718,675,629,581,533,483,432,380,328,281,233,188,146,109,78,57,44,31,14,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ta":[25.8,25.3,24.8,24.3,23.9,23.6,23.4,23.1,22.9,22.8,22.7,22.6,22.5,22.5,22.4,22.4,22.3,22.2,22.0,21.9,21.7,21.5,21.4,21.2,21.2,21.4,21.6,21.8,22.3,23.0,23.7,24.4,25.0,25.4,25.7,26.1,26.4,26.7,26.9,27.2,27.5,28.0,28.5,29.0,29.3,29.6,29.8,30.1,30.4,30.6,31.0,31.2,31.5,31.7,32.0,32.2,32.3,32.3,32.3,32.3,32.3,32.3,32.4,32.4,32.4,32.3,32.3,32.2,32.1,31.8,31.4,31.2,30.9,30.7,30.5,30.3,29.9,29.4,28.8,28.3,27.8,27.4,27.0,26.6,26.2,25.9,25.5,25.2,24.8,24.4,24.0,23.6,23.4,23.3,23.2,23.1]},"11-13":{"gti":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,16,29,67,101,85,99,142,201,403,658,727,702,753,824,866,888,905,917,922,922,916,875,859,826,687,595,697,740,676,611,590,534,460,396,343,260,99,18,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ta":[11.0,11.0,11.1,11.1,11.1,11.0,10.9,10.8,10.8,10.7,10.6,10.5,10.5,10.4,10.3,10.2,10.0,9.9,9.8,9.7,9.6,9.6,9.5,9.5,9.5,9.5,9.4,9.4,9.4,9.3,9.3,9.2,9.3,9.4,9.5,9.6,9.9,10.3,10.7,11.1,11.6,12.1,12.7,13.2,13.6,13.8,14.1,14.3,14.5,14.7,14.8,15.0,15.1,15.2,15.3,15.4,15.4,15.6,15.6,15.8,15.8,15.7,15.6,15.5,15.4,15.1,14.8,14.5,14.2,13.8,13.4,13.0,12.7,12.6,12.4,12.3,12.0,11.6,11.3,10.9,10.8,10.9,11.0,11.1,11.0,11.0,10.9,10.8,10.6,10.2,10.0,9.6,9.5,9.5,9.6,9.6]}},"yenisehir":{"12-14":{"gti":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,25,110,138,87,101,121,167,254,312,364,378,436,464,521,574,644,766,802,812,767,683,537,444,303,208,173,143,153,139,114,82,54,40,37,23,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ta":[7.7,7.6,7.6,7.5,7.5,7.6,7.6,7.7,7.7,7.6,7.5,7.4,7.4,7.3,7.3,7.2,7.0,6.7,6.4,6.1,5.9,5.8,5.8,5.7,5.7,5.6,5.6,5.5,5.4,5.4,5.2,5.2,5.1,5.2,5.2,5.3,5.3,5.3,5.4,5.4,5.6,5.9,6.2,6.4,6.7,7.0,7.2,7.5,7.7,7.9,8.0,8.2,8.4,8.6,8.9,9.1,9.3,9.4,9.5,9.6,9.7,9.8,9.8,9.9,9.8,9.8,9.6,9.5,9.5,9.4,9.3,9.2,9.1,9.0,8.8,8.7,8.5,8.4,8.3,8.2,8.1,8.1,8.0,8.0,8.0,7.9,7.8,7.7,7.7,7.7,7.7,7.7,7.7,7.6,7.4,7.4]},"05-31":{"gti":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,11,29,41,55,67,81,87,97,107,131,169,214,259,336,396,406,534,640,681,658,639,605,601,693,663,582,562,506,396,322,303,339,431,479,573,728,698,574,532,575,574,551,531,502,455,407,347,307,263,212,177,140,73,51,23,20,11,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ta":[14.0,14.0,14.0,14.0,14.0,13.9,13.8,13.7,13.7,13.7,13.8,13.8,13.7,13.6,13.4,13.3,13.2,13.2,13.2,13.2,13.2,13.2,13.2,13.2,13.2,13.2,13.3,13.3,13.5,13.9,14.2,14.6,15.1,15.6,16.0,16.6,16.9,17.2,17.5,17.8,18.1,18.5,18.8,19.2,19.5,19.6,19.8,19.9,20.2,20.5,20.8,21.1,21.3,21.4,21.4,21.5,21.5,21.5,21.5,21.5,21.5,21.5,21.5,21.5,21.5,21.5,21.4,21.4,21.3,21.1,21.0,20.8,20.5,20.1,19.8,19.4,19.0,18.5,18.1,17.6,17.3,17.1,16.9,16.7,16.5,16.4,16.2,16.1,15.9,15.7,15.4,15.2,15.1,15.1,15.1,15.1]},"07-18":{"gti":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,16,34,56,70,86,110,157,196,244,298,339,387,454,499,559,616,663,707,749,787,821,852,879,900,918,931,941,948,949,946,938,926,909,888,862,831,796,757,716,672,626,578,529,479,428,376,327,277,229,185,145,110,78,58,44,31,13,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ta":[25.1,24.6,24.0,23.5,23.1,22.9,22.8,22.6,22.5,22.3,22.2,22.2,22.1,22.1,22.0,22.0,22.0,21.9,21.9,21.8,21.8,21.8,21.7,21.7,21.7,21.7,21.7,21.7,22.1,22.9,23.7,24.5,25.1,25.5,25.9,26.3,26.6,26.9,27.2,27.5,27.8,28.3,28.8,29.3,29.6,29.9,30.1,30.4,30.6,30.9,31.2,31.5,31.7,32.0,32.2,32.5,32.6,32.6,32.5,32.5,32.5,32.5,32.4,32.4,32.4,32.3,32.2,32.1,32.0,31.6,31.4,31.0,30.8,30.6,30.5,30.3,29.9,29.3,28.7,28.1,27.6,27.2,26.9,26.5,26.1,25.8,25.4,25.1,24.7,24.3,23.8,23.4,23.2,23.1,23.0,22.9]},"11-13":{"gti":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,16,30,61,135,103,107,130,171,314,595,710,719,761,813,844,875,891,901,897,892,902,872,857,827,734,599,498,526,586,481,566,500,392,297,268,179,38,18,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ta":[10.4,10.4,10.5,10.5,10.5,10.4,10.3,10.2,10.2,10.1,10.1,10.0,10.0,9.9,9.8,9.7,9.6,9.5,9.3,9.2,9.1,9.1,9.0,9.0,9.0,9.0,9.0,9.0,9.0,8.9,8.9,8.8,8.9,9.0,9.1,9.2,9.5,9.9,10.3,10.7,11.2,11.8,12.3,12.9,13.3,13.5,13.7,13.9,14.1,14.2,14.3,14.4,14.6,14.7,14.8,14.9,15.1,15.2,15.3,15.4,15.5,15.4,15.3,15.2,15.1,14.8,14.6,14.3,14.0,13.6,13.3,12.9,12.6,12.4,12.3,12.1,11.8,11.4,11.0,10.6,10.4,10.4,10.5,10.5,10.4,10.3,10.1,10.0,9.8,9.5,9.3,9.0,8.9,8.9,9.0,9.0]}}},"seg":[31.563,37.547,8.772,14.162]};</script>
+<script>
+{
+const DURAK=["Bursa Gar","Gürsu","Yenişehir Havalimanı","Yenişehir","Osmaneli"];
+const VARS=["12-14","05-31","07-18","11-13"];
+const RENK=["--d0","--d1","--d2","--d3"];
+const AY=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const A=2.278,B=1.134,G=0.0127,PSTC=0.6,ETA=0.9,NOCT=45,GAM=-0.0028,EEFF=54,DT=0.25;
+const f1=x=>x.toLocaleString("tr-TR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const f0=x=>Math.round(x).toLocaleString("tr-TR");
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mevsim=md=>{const m=+md.slice(0,2);return m===12||m<=2?"Kış":m<=5?"İlkbahar":m<=8?"Yaz":"Sonbahar"};
+const adGun=md=>`${+md.slice(3)} ${AY[+md.slice(0,2)-1]}`;
+const etiket=md=>`${mevsim(md)} · ${adGun(md)}`;
+const sefer=VERI.seg;
+const oku_=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const yaz_=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+
+// --- veri kaynaklari: ay-gun -> {gti[96], ta[96]}
+const DOSYA=["bursa","gursu","havalimani","yenisehir","bursa"];
+const VAD=["Solcast · Bursa","Solcast · Gürsu","Solcast · Yenişehir Hav.","Solcast · Yenişehir","Bursa (Osmaneli verisi yok)"];
+const kaynak={};for(const[f,o] of Object.entries(VERI.ilk))kaynak[f]=new Map(Object.entries(o));
+let EF=10,ELR=1;
+const durakVeri=DURAK.map((_,k)=>{const v=oku_("durak-hava-"+k);return v&&v.ad&&v.g?{ad:v.ad,m:new Map(Object.entries(v.g))}:null});
+
+let olc=oku_("durak-olcu");if(!(Array.isArray(olc)&&olc.length===5))olc=DURAK.map(()=>({L:200,W:5}));
+let gunler=oku_("durak-gunler-3");if(!(Array.isArray(gunler)&&gunler.length===4&&gunler.every(g=>/^\d\d-\d\d$/.test(g))))gunler=[...VARS];
+
+const say=(L,W)=>{if(!(L>0&&W>0))return 0;const fl=(x,y)=>Math.floor((x+G)/(y+G));return Math.max(fl(W,A)*fl(L,B),fl(W,B)*fl(L,A))};
+const panelEgri=d=>d.gti.map((gti,i)=>{const tc=d.ta[i]+(NOCT-20)/800*gti;return Math.max(0,PSTC*ETA*gti/1000*(1+GAM*(tc-25)))});
+
+// --- CSV okuma (Solcast bicimi)
+function csvOku(metin){
+  const sat=metin.replace(/\r/g,"").split("\n").filter(x=>x.trim());
+  const bas=sat[0].split(",").map(x=>x.trim().toLowerCase());
+  const iG=bas.indexOf("gti"),iT=bas.indexOf("air_temp"),iP=bas.indexOf("period_end");
+  if(iG<0||iT<0||iP<0)throw new Error("Dosyada gti, air_temp ve period_end sütunları bulunamadı.");
+  const m=new Map();
+  for(let r=1;r<sat.length;r++){
+    const c=sat[r].split(","),t=Date.parse(c[iP]);if(isNaN(t))continue;
+    const yerel=new Date(t-15*60e3+3*3600e3);        // donem baslangici, UTC+3
+    const md=String(yerel.getUTCMonth()+1).padStart(2,"0")+"-"+String(yerel.getUTCDate()).padStart(2,"0");
+    const sl=yerel.getUTCHours()*4+Math.floor(yerel.getUTCMinutes()/15);
+    if(!m.has(md))m.set(md,{gti:Array(96).fill(0),ta:Array(96).fill(null)});
+    const d=m.get(md);d.gti[sl]=Math.max(0,+c[iG]||0);const ta=parseFloat(c[iT]);if(!isNaN(ta))d.ta[sl]=Math.round(ta*10)/10;
+  }
+  if(!m.size)throw new Error("Dosyada okunabilir satır yok.");
+  for(const d of m.values()){let son=d.ta.find(x=>x!==null)??15;d.ta=d.ta.map(x=>x===null?son:(son=x))}
+  return m;
+}
+
+// --- arayuz: olcu + dosya satirlari
+const tb=document.getElementById("girdiler");
+tb.innerHTML=DURAK.map((d,i)=>`<tr><td>${d}</td><td><input type="number" step="0.1" min="0" id="L${i}" aria-label="${d} uzunluk"></td><td><input type="number" step="0.1" min="0" id="W${i}" aria-label="${d} genişlik"></td><td><div class="dosya"><label>CSV yükle<input type="file" accept=".csv,text/csv" id="F${i}" aria-label="${d} hava verisi"></label><span class="kay" id="K${i}"></span><button type="button" class="ikincil" id="X${i}" hidden>Kaldır</button></div></td></tr>`).join("");
+const doldur=()=>olc.forEach((o,i)=>{document.getElementById("L"+i).value=o.L;document.getElementById("W"+i).value=o.W});
+function kaynakYaz(){DURAK.forEach((_,k)=>{const v=durakVeri[k];document.getElementById("K"+k).textContent=v?v.ad:VAD[k];document.getElementById("X"+k).hidden=!v})}
+doldur();kaynakYaz();
+
+const sec=document.getElementById("durakSec");
+sec.innerHTML=DURAK.map((d,i)=>`<option value="${i}">${d}</option>`).join("");
+
+// --- tarih secimi
+const tk=document.getElementById("tarihler");
+function tarihCiz(){tk.innerHTML=gunler.map((md,g)=>`<label><span><span class="nokta" style="background:var(${RENK[g]});width:10px;height:10px"></span>Gün ${g+1}</span><input type="date" id="T${g}" min="2025-01-01" max="2025-12-31" value="2025-${md}"></label>`).join("")}
+tarihCiz();
+
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let R;
+function veriAl(k,md){const v=durakVeri[k];if(v&&v.m.has(md))return{d:v.m.get(md),kay:v.ad};const b=kaynak[DOSYA[k]]&&kaynak[DOSYA[k]].get(md);return b?{d:b,kay:VAD[k]}:null}
+
+function hesap(){
+  const N=olc.map(o=>say(+o.L,+o.W));
+  const eksik=[];
+  const egri=DURAK.map((_,k)=>gunler.map(md=>{const v=veriAl(k,md);if(!v){eksik.push(`${DURAK[k]} · ${adGun(md)}`);return Array(96).fill(0)}
+    if(durakVeri[k]&&v.kay===VAD[k])eksik.push(`${DURAK[k]} · ${adGun(md)} (yüklenen dosyada yok, varsayılan veri kullanıldı)`);return panelEgri(v.d)}));
+  const E=DURAK.map((_,k)=>egri[k].map(e=>N[k]*e.reduce((s,p)=>s+Math.min(p,ELR*PSTC)*DT,0)));
+  const M=E.map(r=>r.map(e=>e/EEFF));
+  const gunSonuc=gunler.map((_,g)=>{
+    let S=0,ok=true,cm=0,cM=0,n=0;const v=[];
+    for(let k=0;k<4;k++){S+=M[k][g]-sefer[k];v.push(S);if(S<-1e-9)ok=false;cm+=sefer[k];cM+=M[k][g];n=Math.max(n,cM>0?cm/cM:Infinity)}
+    return{v,ok,n};
+  });
+  R={N,E,M,egri,gunSonuc,eksik};
+}
+function goster(){
+  const {N,E,M,gunSonuc,eksik}=R;
+  const u=document.getElementById("uyari");
+  const yukleniyor=!tumYuklendi&&gunler.some(md=>DOSYA.some(f=>!(kaynak[f]&&kaynak[f].has(md))));
+  u.hidden=!(eksik.length||yukleniyor);
+  u.textContent=yukleniyor?"Yıllık hava verileri yükleniyor; bazı günler henüz hesaplanmadı.":eksik.length?"Veri bulunamayan: "+eksik.join(", "):"";
+  const kwp=N.reduce((s,n)=>s+n*PSTC,0);
+  document.getElementById("ozet").innerHTML=`<span>Toplam panel <b>${f0(N.reduce((a,b)=>a+b,0))}</b></span><span>Toplam güç <b>${f1(kwp)} kWp</b></span><span>Sefer ihtiyacı <b>${f1(sefer.reduce((a,b)=>a+b,0))} kg H₂</b></span>`;
+  document.getElementById("gosterge").innerHTML=gunSonuc.map((s,g)=>{
+    const n=isFinite(s.n)?f1(s.n):"—";
+    const et=s.ok?`<span class="etiket e-ok">✓ tek günde yapılır</span>`:`<span class="etiket e-no">✗ tek günde yapılamaz</span>`;
+    return `<div class="satir"><span class="nokta" style="background:var(${RENK[g]})"></span><span class="gun">${etiket(gunler[g])}<small>${et}</small></span><span class="buyuk">${n} <small>gün</small></span></div>`}).join("");
+  let h=`<thead><tr><th>Durak</th><th>Hava verisi</th><th class="num">Panel</th><th class="num">kWp</th>${gunler.map(md=>`<th class="num">${adGun(md)}</th>`).join("")}</tr></thead><tbody>`;
+  h+=DURAK.map((d,k)=>`<tr><td>${d}</td><td class="mut">${durakVeri[k]?esc(durakVeri[k].ad):VAD[k]}</td><td class="num">${f0(N[k])}</td><td class="num">${f1(N[k]*PSTC)}</td>${E[k].map((e,g)=>`<td class="num">${f0(e)} / ${f1(M[k][g])}</td>`).join("")}</tr>`).join("");
+  h+=`<tr><td><b>İlk dört durak</b></td><td></td><td></td><td></td>${gunler.map((_,g)=>{let e=0,m=0;for(let k=0;k<4;k++){e+=E[k][g];m+=M[k][g]}return `<td class="num"><b>${f0(e)} / ${f1(m)}</b></td>`}).join("")}</tr></tbody>`;
+  document.getElementById("t1").innerHTML=h;
+  let t=`<thead><tr><th>Gün</th>${DURAK.slice(1).map(d=>`<th class="num">${d}</th>`).join("")}<th>Sonuç</th></tr></thead><tbody>`;
+  t+=gunSonuc.map((s,g)=>`<tr><td>${etiket(gunler[g])}</td>${s.v.map(x=>`<td class="num ${x<0?"e-no":""}">${f1(x)}</td>`).join("")}<td class="${s.ok?"e-ok":"e-no"}">${s.ok?"Yapılır":"Yapılamaz"}</td></tr>`).join("")+"</tbody>";
+  document.getElementById("t2").innerHTML=t;
+  const top=sefer.reduce((a,b)=>a+b,0);document.getElementById("tumGri").textContent=f0(top*EF);
+  document.getElementById("t3").innerHTML=`<thead><tr><th>Gün</th><th class="num">PV'den H₂ (kg)</th><th class="num">Dışarıdan H₂ (kg)</th><th class="num">PV payı</th><th class="num">Önlenen CO₂ (kg)</th><th class="num">Osmaneli'de tankta kalan (kg)</th></tr></thead><tbody>`+gunSonuc.map((s,g)=>{const dis=Math.max(0,-Math.min(0,...s.v)),pv=top-dis,art=s.v[3]+dis;return `<tr><td>${etiket(gunler[g])}</td><td class="num">${f1(pv)}</td><td class="num">${f1(dis)}</td><td class="num">%${f0(100*pv/top)}</td><td class="num">${f0(pv*EF)}</td><td class="num">${f1(art)}</td></tr>`}).join("")+"</tbody>";
+  ["s0","s1","s2","s3"].forEach((id,i)=>document.getElementById(id).textContent=f1(sefer[i])+" kg");
+  document.getElementById("sT").textContent=f1(sefer.reduce((a,b)=>a+b,0));
+  document.getElementById("lej").innerHTML=gunler.map((md,i)=>`<span><i style="background:var(${RENK[i]})"></i>${etiket(md)}</span>`).join("");
+  ciz();
+  eko();
+}
+
+const svg=document.getElementById("svg"),fig=document.getElementById("fig"),ip=document.getElementById("ipucu");
+function ciz(){
+  if(!R)return;
+  const k=+sec.value,n=R.N[k];
+  document.getElementById("figKay").textContent="Veri: "+(durakVeri[k]?durakVeri[k].ad:VAD[k]);
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const dar=W<520,ml=dar?40:52,mr=22,mt=12,mb=30;
+  const ys=R.egri[k].map(e=>e.map(p=>p*n));
+  let ymax=Math.max(1,...ys.flat(),ELR*PSTC*n<=1.2*Math.max(1,...ys.flat())?ELR*PSTC*n:0);const adim=[10,20,25,50,100,200,250,500,1000].find(a=>ymax/a<=5)||1000;ymax=Math.ceil(ymax/adim)*adim;
+  const x=i=>ml+(W-ml-mr)*((i+1)/96),y=v=>mt+(H-mt-mb)*(1-v/ymax);
+  let s="";
+  for(let v=0;v<=ymax;v+=adim){s+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="${css("--line")}" stroke-width="1"/><text x="${ml-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="${css("--mut")}">${f0(v)}</text>`}
+  for(let hh=0;hh<=24;hh+=dar?6:3){const xx=ml+(W-ml-mr)*hh/24;s+=`<text x="${xx}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css("--mut")}">${String(hh).padStart(2,"0")}:00</text>`}
+  s+=`<text x="${ml}" y="${mt}" font-size="12" fill="${css("--mut")}" dy="-1">kW</text>`;
+  ys.forEach((d,g)=>{s+=`<path d="${d.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1)).join("")}" fill="none" stroke="${css(RENK[g])}" stroke-width="2" stroke-linejoin="round"/>`});
+  const ce=ELR*PSTC*n;if(ce<ymax){s+=`<line x1="${ml}" x2="${W-mr}" y1="${y(ce)}" y2="${y(ce)}" stroke="${css("--ink")}" stroke-dasharray="6 4" stroke-width="1"/><text x="${W-mr}" y="${y(ce)-5}" text-anchor="end" font-size="12" fill="${css("--mut")}">Elektrolizör ${f0(ce)} kW</text>`}
+  s+=`<line id="cizgi" x1="0" x2="0" y1="${mt}" y2="${H-mb}" stroke="${css("--mut")}" stroke-dasharray="3 3" visibility="hidden"/>`;
+  svg.innerHTML=s;
+  svg.onpointermove=ev=>{
+    const r=svg.getBoundingClientRect(),px=ev.clientX-r.left;
+    let i=Math.round((px-ml)/(W-ml-mr)*96)-1;if(i<0||i>95){ip.style.display="none";return}
+    const c=svg.querySelector("#cizgi");c.setAttribute("x1",x(i));c.setAttribute("x2",x(i));c.setAttribute("visibility","visible");
+    const sa=(i+1)/4,hh=Math.floor(sa),mm=Math.round((sa-hh)*60);
+    ip.innerHTML=`<b>${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}</b><br>`+gunler.map((md,j)=>`<span style="color:var(${RENK[j]})">●</span> ${adGun(md)}: ${f1(ys[j][i])} kW`).join("<br>");
+    ip.style.display="block";const lw=ip.offsetWidth;ip.style.left=Math.min(Math.max(px+12,0),W-lw)+"px";ip.style.top="8px";
+  };
+  svg.onpointerleave=()=>{ip.style.display="none";const c=svg.querySelector("#cizgi");if(c)c.setAttribute("visibility","hidden")};
+}
+const ro=new ResizeObserver(ciz);ro.observe(fig);
+const mo=new MutationObserver(ciz);mo.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+
+const yenile=()=>{hesap();goster()};
+function oku(){olc=DURAK.map((_,i)=>({L:+document.getElementById("L"+i).value||0,W:+document.getElementById("W"+i).value||0}));yaz_("durak-olcu",olc);yenile()}
+tb.addEventListener("input",e=>{if(e.target.type==="number")oku()});
+tb.addEventListener("change",async e=>{
+  const m=/^F(\d)$/.exec(e.target.id);if(!m)return;
+  const k=+m[1],f=e.target.files[0];if(!f)return;
+  const kay=document.getElementById("K"+k);kay.textContent="Okunuyor…";
+  try{
+    const veri=csvOku(await f.text());
+    durakVeri[k]={ad:f.name,m:veri};
+    const kayit=yaz_("durak-hava-"+k,{ad:f.name,g:Object.fromEntries(veri)});
+    kaynakYaz();if(!kayit)kay.textContent=f.name+" (bu tarayıcıda saklanamadı)";
+  }catch(err){kaynakYaz();kay.textContent="Okunamadı: "+err.message}
+  e.target.value="";yenile();
+});
+tb.addEventListener("click",e=>{const m=/^X(\d)$/.exec(e.target.id);if(!m)return;const k=+m[1];durakVeri[k]=null;try{localStorage.removeItem("durak-hava-"+k)}catch(x){}kaynakYaz();yenile()});
+tk.addEventListener("change",e=>{const m=/^T(\d)$/.exec(e.target.id);if(!m||!e.target.value)return;gunler[+m[1]]=e.target.value.slice(5);yaz_("durak-gunler-3",gunler);yenile()});
+document.getElementById("tSifirla").addEventListener("click",()=>{gunler=[...VARS];yaz_("durak-gunler-3",gunler);tarihCiz();yenile()});
+sec.addEventListener("change",ciz);
+document.getElementById("ef").addEventListener("input",e=>{EF=Math.max(0,+e.target.value||0);goster()});
+document.getElementById("uygula").addEventListener("click",()=>{const L=+document.getElementById("hL").value||0,W=+document.getElementById("hW").value||0;olc=DURAK.map(()=>({L,W}));doldur();oku()});
+document.getElementById("sifirla").addEventListener("click",()=>{olc=DURAK.map(()=>({L:200,W:5}));doldur();oku()});
+
+// --- ekonomik analiz
+const EKO=["ePV","eEL","eELR","eDP","eKP","eFC","eFCn","eFCp","eH2","eCP"];
+const $u=x=>"$"+Math.round(x).toLocaleString("tr-TR");
+try{const k=JSON.parse(localStorage.getItem("durak-eko-2"));if(k){EKO.forEach(id=>{if(k[id]!==undefined&&k[id]!=="")document.getElementById(id).value=k[id]});document.getElementById("eOsm").checked=!!k.eOsm}}catch(e){}
+const ev=id=>{const v=document.getElementById(id).value;return v===""?null:Math.max(0,+v)};
+{const r=ev("eELR");ELR=r&&r>0?r/100:1;}
+let ekoCiz=()=>{};
+function eko(){
+  if(!R)return;
+  const p={};EKO.forEach(id=>p[id]=ev(id));const osm=document.getElementById("eOsm").checked;
+  const hazir=p.ePV!==null&&p.eEL!==null&&p.eH2!==null;
+  document.getElementById("ekoBos").hidden=hazir;document.getElementById("ekoSon").hidden=!hazir;
+  if(!hazir)return;
+  const {N,M,gunSonuc}=R,top=sefer.reduce((a,b)=>a+b,0);
+  const ks=osm?[0,1,2,3,4]:[0,1,2,3];
+  const depo=DURAK.map((_,k)=>Math.max(0,...gunSonuc.map((s,g)=>isFinite(s.n)?s.n*M[k][g]:0)));
+  const sat=ks.map(k=>{const kw=N[k]*PSTC,pv=kw*p.ePV,el=kw*ELR*(p.eEL||0),dp=depo[k]*(p.eDP||0),kp=p.eKP||0;return{k,kw,pv,el,dp,kp,t:pv+el+dp+kp}});
+  const durT=sat.reduce((s,x)=>s+x.t,0);
+  const fcKW=(p.eFCn||0)*(p.eFCp||0),fc=fcKW*(p.eFC||0);
+  const A=durT+fc,B=fc;
+  const kg=(p.eH2||0)+EF*(p.eCP||0)/1000;            // dis H2 icin kg basina bedel (yakit + karbon)
+  const gun=gunSonuc.map((s,g)=>{const dis=Math.max(0,-Math.min(0,...s.v)),pv=top-dis,cA=dis*kg,cB=top*kg,ts=cB-cA;return{dis,pv,cA,cB,ts,gs:ts>0?durT/ts:Infinity}});
+  const ort=gun.reduce((s,x)=>s+x.ts,0)/gun.length,cAo=gun.reduce((s,x)=>s+x.cA,0)/gun.length,cBo=top*kg;
+  const gs=ort>0?durT/ort:Infinity;
+  document.getElementById("ekoOzet").innerHTML=`<div><span>Durakların yatırımı</span><b>${$u(durT)}</b><span>${ks.length} durak</span></div><div><span>Sefer başı tasarruf (ortalama)</span><b>${$u(ort)}</b><span>seçilen 4 günün ortalaması</span></div><div><span>Geri ödeme</span><b>${isFinite(gs)?f0(Math.ceil(gs))+" sefer":"—"}</b><span>durak yatırımı / ortalama sefer başı tasarruf</span></div>`;
+  let h=`<thead><tr><th>Kalem</th>${ks.map(k=>`<th class="num">${DURAK[k]}</th>`).join("")}<th class="num">Toplam</th></tr></thead><tbody>`;
+  const satir=(ad,f)=>`<tr><td>${ad}</td>${sat.map(x=>`<td class="num">${f(x)}</td>`).join("")}`;
+  h+=satir("PV ("+f1(sat[0].kw)+" kWp)",x=>$u(x.pv))+`<td class="num">${$u(sat.reduce((s,x)=>s+x.pv,0))}</td></tr>`;
+  h+=satir("Elektrolizör ("+f1(sat[0].kw*ELR)+" kW)",x=>$u(x.el))+`<td class="num">${$u(sat.reduce((s,x)=>s+x.el,0))}</td></tr>`;
+  h+=satir("Depo",x=>`${$u(x.dp)}<br><span class="mut">${f1(depo[x.k])} kg</span>`)+`<td class="num">${$u(sat.reduce((s,x)=>s+x.dp,0))}</td></tr>`;
+  h+=satir("Kompresör + dolum",x=>$u(x.kp))+`<td class="num">${$u(sat.reduce((s,x)=>s+x.kp,0))}</td></tr>`;
+  h+=`<tr><td><b>Durak toplamı</b></td>${sat.map(x=>`<td class="num"><b>${$u(x.t)}</b></td>`).join("")}<td class="num"><b>${$u(durT)}</b></td></tr>`;
+  h+=`<tr><td>Yakıt hücresi (${f0(fcKW)} kW)</td>${ks.map(()=>"<td></td>").join("")}<td class="num">${$u(fc)}</td></tr>`;
+  h+=`<tr><td><b>A — PV'li sistem toplam yatırımı</b><br><span class="mut">durak toplamı + yakıt hücresi</span></td>${ks.map(()=>"<td></td>").join("")}<td class="num"><b>${$u(A)}</b></td></tr>`;
+  h+=`<tr><td><b>B — PV'siz sistem toplam yatırımı</b><br><span class="mut">sadece yakıt hücresi; H₂'nin tamamı dışarıdan</span></td>${ks.map(()=>"<td></td>").join("")}<td class="num"><b>${$u(B)}</b></td></tr></tbody>`;
+  document.getElementById("t4").innerHTML=h;
+  document.getElementById("t5").innerHTML=`<thead><tr><th>Gün</th><th class="num">Dışarıdan H₂ (kg)</th><th class="num">A: sefer maliyeti</th><th class="num">B: sefer maliyeti</th><th class="num">Tasarruf</th><th class="num">Geri ödeme (sefer)</th></tr></thead><tbody>`+
+    gun.map((x,g)=>`<tr><td>${etiket(gunler[g])}</td><td class="num">${f1(x.dis)}</td><td class="num">${$u(x.cA)}</td><td class="num">${$u(x.cB)}</td><td class="num">${$u(x.ts)}</td><td class="num">${isFinite(x.gs)?f0(Math.ceil(x.gs)):"—"}</td></tr>`).join("")+
+    `<tr><td><b>Ortalama</b></td><td></td><td class="num"><b>${$u(cAo)}</b></td><td class="num"><b>${$u(cBo)}</b></td><td class="num"><b>${$u(ort)}</b></td><td class="num"><b>${isFinite(gs)?f0(Math.ceil(gs)):"—"}</b></td></tr></tbody>`;
+  ekoCiz=()=>{
+    const s=document.getElementById("ekoSvg"),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+    const nMax=isFinite(gs)&&gs>0?Math.max(10,Math.ceil(gs*2)):1000;
+    const yA=n=>A+n*cAo,yB=n=>B+n*cBo,ymax=Math.max(yA(nMax),yB(nMax),1)*1.05;
+    const dar=W<520,ml=dar?56:74,mr=16,mt=12,mb=30,x=n=>ml+(W-ml-mr)*n/nMax,y=v=>mt+(H-mt-mb)*(1-v/ymax);
+    const adim=v=>{const e=Math.pow(10,Math.floor(Math.log10(v/4)));return [1,2,2.5,5,10].map(m=>m*e).find(a=>v/a<=5)};
+    const ay=adim(ymax),ax=adim(nMax);let o="";
+    for(let v=0;v<=ymax;v+=ay)o+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="${css("--line")}"/><text x="${ml-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="${css("--mut")}">${v>=1e6?(v/1e6).toLocaleString("tr-TR",{maximumFractionDigits:1})+" M$":v>=1e3?(v/1e3).toLocaleString("tr-TR",{maximumFractionDigits:0})+" b$":"$"+v}</text>`;
+    for(let n=0;n<=nMax;n+=ax)o+=`<text x="${x(n)}" y="${H-8}" text-anchor="middle" font-size="12" fill="${css("--mut")}">${f0(n)}</text>`;
+    o+=`<line x1="${x(0)}" y1="${y(yA(0))}" x2="${x(nMax)}" y2="${y(yA(nMax))}" stroke="${css("--d1")}" stroke-width="2.2"/><line x1="${x(0)}" y1="${y(yB(0))}" x2="${x(nMax)}" y2="${y(yB(nMax))}" stroke="${css("--d2")}" stroke-width="2.2"/>`;
+    if(isFinite(gs)&&gs<=nMax){o+=`<circle cx="${x(gs)}" cy="${y(yA(gs))}" r="5" fill="${css("--card")}" stroke="${css("--ink")}" stroke-width="1.5"/><text x="${x(gs)}" y="${y(yA(gs))-12}" text-anchor="middle" font-size="12" fill="${css("--ink")}">${f0(Math.ceil(gs))}. sefer</text>`}
+    o+=`<text x="${W-mr}" y="${H-8}" text-anchor="end" font-size="12" fill="${css("--mut")}" dy="-14">sefer</text>`;
+    s.innerHTML=o;
+  };
+  ekoCiz();
+}
+const ekoRo=new ResizeObserver(()=>ekoCiz());ekoRo.observe(document.getElementById("ekoFig"));
+function ekoKaydet(){const r=ev("eELR");ELR=r&&r>0?r/100:1;const k={eOsm:document.getElementById("eOsm").checked};EKO.forEach(id=>k[id]=document.getElementById(id).value);try{localStorage.setItem("durak-eko-2",JSON.stringify(k))}catch(e){}yenile()}
+EKO.forEach(id=>document.getElementById(id).addEventListener("input",ekoKaydet));
+document.getElementById("eOsm").addEventListener("change",ekoKaydet);
+let tumYuklendi=false;
+yenile();
+Promise.all([...new Set(DOSYA)].map(f=>fetch(f+".json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{kaynak[f]=new Map(j.gunler.map((md,i)=>[md,{gti:j.gti[i],ta:j.ta[i]}]))}))).then(()=>{
+  tumYuklendi=true;
+  document.getElementById("yukDurum").textContent="Yılın herhangi bir gününü seçebilirsiniz. Her durak kendi Solcast verisiyle hesaplanır (Osmaneli için Bursa); yüklediğiniz dosya bunun yerine geçer.";
+  yenile();
+}).catch(()=>{document.getElementById("yukDurum").textContent="Yıllık hava verileri yüklenemedi; yalnızca 4 temsilî gün hesaplanabilir."});
+}
+</script>
+
+</body>
+</html>
