@@ -25,6 +25,7 @@ body{margin:0;background:linear-gradient(180deg,var(--zemin2) 0,var(--bg) 520px)
 h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:600;text-wrap:balance}
 h2{font-size:20px;margin:0 0 12px;font-weight:600}
 .mut{color:var(--mut);font-size:14px}
+a{color:light-dark(#1e4f9a,#8fb8ef)}
 .num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
@@ -32,6 +33,25 @@ th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}
 th{font-weight:500;color:var(--mut);font-size:13px;background:light-dark(#f1f5f9,#23262b)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 :root{--card:light-dark(#ffffff,#1d1f22)}
+</style>
+<style>
+.dnk{margin-top:14px;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:10px 14px}
+.dnk summary{cursor:pointer;font-weight:600;font-size:14px;min-height:28px;display:flex;align-items:center;gap:8px;color:var(--heroInk)}
+.dnk summary::before{content:"ƒ";font-family:"Cambria Math","Times New Roman",serif;font-style:italic;font-size:18px;width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;background:var(--card);border:1px solid var(--line)}
+.dnk[open] summary{margin-bottom:6px}
+.eq{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:20px;margin:12px 0 6px;overflow-x:auto;overflow-y:hidden;line-height:2.4;white-space:nowrap;padding:2px 0}
+.eq .ara{display:inline-block;width:2.2em}
+.eq .br{font-size:1.75em;vertical-align:middle;line-height:0;font-weight:300}
+.eq i{font-style:italic}.eq sub{font-size:.62em;font-style:normal;line-height:0}
+.eq .no{margin-left:auto;font-family:Geist,system-ui,sans-serif;font-size:13px;color:var(--mut)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;font-size:.92em;line-height:1.25}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 5px 3px}
+.fr>span:last-child{padding:3px 5px 0}
+.ac{font-family:Geist,system-ui,sans-serif;font-size:14px;color:var(--mut);margin:2px 0 6px;max-width:75ch}
+.sem{margin:10px 0 2px;padding:10px 12px;border-radius:8px;background:var(--card);font-size:14px;display:grid;grid-template-columns:auto 1fr;gap:3px 14px}
+.sem dt{font-family:"Cambria Math","Times New Roman",serif;font-style:italic;font-size:16px;white-space:nowrap}
+.sem dt sub{font-style:normal}
+.sem dd{margin:0;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -91,6 +111,15 @@ th{font-weight:500;color:var(--mut);font-size:13px;background:light-dark(#f1f5f9
     <rect x="0" y="289" width="1200" height="41" style="fill:var(--zemin)"/>
   </svg>
 </header>
+<style>
+.sekmeler{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.sekmeler .ic{max-width:1240px;margin:0 auto;padding:10px max(5vw,16px);display:flex;gap:8px;flex-wrap:wrap}
+.sekmeler a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;text-decoration:none;font-weight:600;color:var(--ink);border:1px solid var(--line);background:var(--card)}
+.sekmeler a[aria-current=page]{background:var(--heroInk);color:var(--card);border-color:var(--heroInk)}
+.sekmeler a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+<nav class="sekmeler" aria-label="Bölümler"><div class="ic"><a href="#teknik" data-git="teknik">☀ Teknik hesap</a><a href="#ekonomik-analiz" data-git="ekonomi">$ Ekonomik analiz</a></div></nav>
+
 
 
 <style>
@@ -131,7 +160,7 @@ button.ikincil{background:transparent;color:var(--ink);border-color:var(--line)}
 .ozet{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 14px;font-size:14px;color:var(--mut)}
 .ozet b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 </style>
-<section class="band" style="padding-top:12px">
+<section data-sekme="teknik" class="band" style="padding-top:12px">
 <div class="ust">
   <div class="kart">
     <h2>Durak ölçüleri</h2>
@@ -145,12 +174,16 @@ button.ikincil{background:transparent;color:var(--ink);border-color:var(--line)}
       <button id="uygula" type="button">Hepsine uygula</button>
       <button id="sifirla" type="button" class="ikincil">200 × 5'e dön</button>
     </div>
+<details class="dnk"><summary>Bu hesapta kullanılan denklemler</summary><div class="ac">Çatıya sığan panel sayısı, iki yerleşimden (panel dikey ya da yatay) hangisi daha çok panel alıyorsa ona göre bulunur:</div><div class="eq"><i>N</i> = <span class="br">⌊</span><span class="fr"><span><i>W</i> + <i>g</i></span><span><i>a</i> + <i>g</i></span></span><span class="br">⌋</span> · <span class="br">⌊</span><span class="fr"><span><i>L</i> + <i>g</i></span><span><i>b</i> + <i>g</i></span></span><span class="br">⌋</span></div><div class="ac">⌊ ⌋ aşağı yuvarlama demektir (yarım panel sayılmaz). Kurulu güç:</div><div class="eq"><i>P</i><sub>kurulu</sub> = <i>N</i> · <i>P</i><sub>STC</sub></div><dl class="sem"><dt>W, L</dt><dd>çatı genişliği ve uzunluğu (m)</dd><dt>a, b</dt><dd>panelin uzun ve kısa kenarı: 2,278 m ve 1,134 m</dd><dt>g</dt><dd>paneller arası kelepçe boşluğu: 0,0127 m</dd><dt>P<sub>STC</sub></dt><dd>bir panelin anma gücü: 0,6 kW</dd></dl></details>
+
   </div>
   <div class="kart">
     <h2>Bir sefer için kaç günlük üretim gerekiyor?</h2><div id="uyari" class="uyari" hidden></div>
     <div class="ozet" id="ozet"></div>
     <div class="gost" id="gosterge"></div>
     <p class="mut" style="margin:12px 0 0">Gün sayısı, ilk dört durakta (Osmaneli hariç) kaç günlük üretim biriktirilirse hiçbir bölümde tankın boşalmayacağını gösterir. 1'in altı: tek günlük üretim yeterli.</p>
+<details class="dnk"><summary>Bu hesapta kullanılan denklemler</summary><div class="ac">Tren her durakta tankını dolduruyor. İlk dört durağın üretimi, durak durak ihtiyacı karşılayacak kadar biriktirilmeli. Gereken gün sayısı, en zor bölüme göre belirlenir:</div><div class="eq"><i>n</i> = max<sub><i>k</i></sub> <span class="fr"><span><i>m</i><sub>1</sub> + … + <i>m</i><sub><i>k</i></sub></span><span><i>M</i><sub>1</sub> + … + <i>M</i><sub><i>k</i></sub></span></span></div><div class="ac">Yani her durağa kadar harcanan toplam hidrojen, o durağa kadar üretilen toplam hidrojene bölünür; en büyük oran sonucu verir. <i>n</i> ≤ 1 ise tek günlük üretim yeter.</div><dl class="sem"><dt>m<sub>k</sub></dt><dd>k. bölümde trenin harcadığı H₂ (kg): 31,6 / 37,5 / 8,8 / 14,2</dd><dt>M<sub>k</sub></dt><dd>k. durağın günlük H₂ üretimi (kg)</dd><dt>k</dt><dd>durak sırası: Bursa, Gürsu, Havalimanı, Yenişehir</dd></dl></details>
+
   </div>
 </div>
 <div class="kart" style="margin-top:20px">
@@ -169,7 +202,7 @@ button.ikincil{background:transparent;color:var(--ink);border-color:var(--line)}
 .bas{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px;margin-bottom:6px}
 select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 </style>
-<section class="band" style="padding-top:0">
+<section data-sekme="teknik" class="band" style="padding-top:0">
   <div class="kart">
     <div class="bas">
       <div><h2 style="margin:0">Bir durağın PV gücü (15 dakikalık)</h2><span class="mut" id="figKay"></span></div>
@@ -177,22 +210,28 @@ select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:
     </div>
     <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Dört temsilî günde durak PV gücü"></svg><div class="ipucu" id="ipucu"></div></div>
     <div class="lej" id="lej"></div>
+<details class="dnk"><summary>Bu hesapta kullanılan denklemler</summary><div class="ac">Önce panelin sıcaklığı bulunur; güneş arttıkça panel ısınır:</div><div class="eq"><i>T</i><sub>hücre</sub> = <i>T</i><sub>a</sub> + <span class="fr"><span>NOCT − 20</span><span>800</span></span> · <i>GTI</i></div><div class="ac">Sonra bir panelin gücü; panel ısındıkça gücü biraz düşer:</div><div class="eq"><i>p</i> = <i>P</i><sub>STC</sub> · <i>η</i><sub>sys</sub> · <span class="fr"><span><i>GTI</i></span><span>1000</span></span> · [ 1 + <i>γ</i> ( <i>T</i><sub>hücre</sub> − 25 ) ]</div><div class="ac">Durağın gücü panel sayısıyla çarpılarak bulunur:</div><div class="eq"><i>P</i><sub>durak</sub> = <i>N</i> · <i>p</i></div><dl class="sem"><dt>GTI</dt><dd>eğik yüzeye gelen güneş ışınımı (W/m²), 15 dakikalık</dd><dt>T<sub>a</sub></dt><dd>hava sıcaklığı (°C)</dd><dt>NOCT</dt><dd>panelin nominal çalışma sıcaklığı: 45 °C</dd><dt>η<sub>sys</sub></dt><dd>sistem verimi (kablo, evirici vb.): 0,90</dd><dt>γ</dt><dd>sıcaklık katsayısı: −0,0028 1/°C</dd></dl></details>
+
   </div>
 </section>
 
-<section class="band" style="padding-top:0">
+<section data-sekme="teknik" class="band" style="padding-top:0">
   <div class="kart">
     <h2>Duraklara göre panel ve günlük üretim</h2>
     <div class="scroll"><table id="t1"></table></div>
     <p class="mut" style="margin:10px 0 0">Hücreler: günlük PV enerjisi (kWh) / üretilen H₂ (kg).</p>
+<details class="dnk"><summary>Bu hesapta kullanılan denklemler</summary><div class="ac">Günlük enerji, 15 dakikalık güçlerin toplanmasıyla bulunur (her aralık çeyrek saat). Elektrolizör gücünü aşan kısım kullanılamaz:</div><div class="eq"><i>E</i> = Σ min( <i>P</i><sub>durak</sub> , <i>P</i><sub>EL</sub> ) · Δ<i>t</i></div><div class="ac">Bu enerjiyle üretilen hidrojen:</div><div class="eq"><i>M</i> = <span class="fr"><span><i>E</i></span><span><i>e</i><sub>eff</sub></span></span></div><dl class="sem"><dt>Δt</dt><dd>zaman adımı: 0,25 saat</dd><dt>P<sub>EL</sub></dt><dd>elektrolizör gücü (varsayılan: kurulu PV gücü)</dd><dt>e<sub>eff</sub></dt><dd>1 kg H₂ için gereken elektrik: 52,5 (elektroliz) + 1,5 (sıkıştırma) = 54 kWh/kg</dd></dl></details>
+
   </div>
 </section>
 
-<section class="band" style="padding-top:0">
+<section data-sekme="teknik" class="band" style="padding-top:0">
   <div class="kart">
     <h2>Tek günlük üretimle trenin durağa varışta tankında kalan H₂ (kg)</h2>
     <div class="scroll"><table id="t2"></table></div>
     <p class="mut" style="margin:10px 0 0">Bölüm tüketimleri: Bursa–Gürsu <span id="s0"></span>, Gürsu–Havalimanı <span id="s1"></span>, Havalimanı–Yenişehir <span id="s2"></span>, Yenişehir–Osmaneli <span id="s3"></span>; toplam <span id="sT"></span> kg (yakıt hücresi payı, batarya ve rejenerasyon dahil optimizasyon çıktısı).</p>
+<details class="dnk"><summary>Bu hesapta kullanılan denklemler</summary><div class="ac">Tren Bursa'dan boş tankla çıkar. Her durakta o durağın günlük üretimini alır, sonraki bölümde harcar:</div><div class="eq"><i>S</i><sub><i>k</i>+1</sub> = <i>S</i><sub><i>k</i></sub> + <i>M</i><sub><i>k</i></sub> − <i>m</i><sub><i>k</i></sub> ,   <i>S</i><sub>1</sub> = 0</div><div class="ac">Tabloda bir sonraki durağa varıştaki <i>S</i> gösterilir. Hepsi sıfır ya da üstündeyse sefer tek günlük üretimle yapılır; negatif değer, tankın o bölümde boşaldığını gösterir.</div><dl class="sem"><dt>S<sub>k</sub></dt><dd>trenin k. durağa varışta tankındaki H₂ (kg)</dd><dt>M<sub>k</sub></dt><dd>k. durağın günlük H₂ üretimi (kg)</dd><dt>m<sub>k</sub></dt><dd>k. bölümde yakıt hücresinin harcadığı H₂ (kg); hocanın bataryalı optimizasyon çıktısından</dd></dl></details>
+
   </div>
 </section>
 
@@ -201,12 +240,14 @@ select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:
 .ef label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 .ef input{width:110px;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;text-align:right}
 </style>
-<section class="band" style="padding-top:0">
+<section data-sekme="teknik" class="band" style="padding-top:0">
   <div class="kart">
     <h2>Eksik hidrojen dışarıdan alınırsa: önlenen CO₂ (tek sefer)</h2>
     <div class="ef"><label>Gri H₂ emisyon faktörü (kg CO₂/kg H₂)<input id="ef" type="number" step="0.5" min="0" value="10"></label><span class="mut">Karşılaştırma: seferin tamamı gri hidrojenle yapılsaydı <b id="tumGri"></b> kg CO₂.</span></div>
     <div class="scroll"><table id="t3"></table></div>
     <p class="mut" style="margin:10px 0 0">Dışarıdan H₂: tankın hiçbir bölümde boşalmaması için gereken en az miktar, yani yol boyunca en büyük açık. Bu hidrojen eksik kalan durakta (en geç açığın oluştuğu durakta) alınır. PV'den H₂: seferde harcanan 92 kg'ın geri kalanı. Duraklarda üretilip bu seferde harcanamayan hidrojen Osmaneli'de tankta kalır ve sonraki sefere aktarılır. Eksik kısmın şebeke elektriğiyle elektrolizden alınması salımı azaltmaz, artırır.</p>
+<details class="dnk"><summary>Bu hesapta kullanılan denklemler</summary><div class="ac">Tankın hiçbir bölümde boşalmaması için dışarıdan alınması gereken en az hidrojen, yol boyunca oluşan en büyük açık kadardır:</div><div class="eq"><i>m</i><sub>dış</sub> = max( 0 , − min<sub><i>k</i></sub> <i>S</i><sub><i>k</i></sub> )</div><div class="ac">Seferde harcanan hidrojenin geri kalanı güneşten gelir:</div><div class="eq"><i>m</i><sub>PV</sub> = 92 − <i>m</i><sub>dış</sub></div><div class="ac">Güneşten gelen her kilogram, dışarıdan alınacak gri hidrojenin salımını önler:</div><div class="eq">Δ<i>CO</i><sub>2</sub> = <i>m</i><sub>PV</sub> · <i>EF</i></div><dl class="sem"><dt>m<sub>dış</sub></dt><dd>dışarıdan alınan H₂ (kg)</dd><dt>m<sub>PV</sub></dt><dd>seferde kullanılan, güneşten üretilen H₂ (kg)</dd><dt>EF</dt><dd>gri hidrojenin emisyon faktörü: 10 kg CO₂/kg H₂ (literatür: 9,5–13,5)</dd></dl></details>
+
   </div>
 </section>
 
@@ -222,9 +263,10 @@ select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:
 .eko-ozet span{font-size:13px;color:var(--mut)}
 .alt-b{margin:18px 0 8px;font-size:16px;font-weight:600}
 </style>
-<section class="band" style="padding-top:0">
+<section data-sekme="ekonomi" class="band" style="padding-top:20px" hidden>
   <div class="kart">
     <h2>Ekonomik analiz (tek sefer üzerinden)</h2>
+    <p class="mut" style="margin:-4px 0 10px">Hesaplar, <a href="#teknik">Teknik hesap</a> sekmesindeki durak ölçüleri, hava verileri ve seçilen 4 günle yapılır: <span id="ekoAyar"></span></p>
     <p class="mut" style="margin:-4px 0 14px">Fiyatları girin. Karşılaştırma: <b>A</b> — peron çatısında PV + elektrolizör, eksik hidrojen dışarıdan; <b>B</b> — hidrojenin tamamı dışarıdan (gri). Yakıt hücresi iki tarafta da vardır.</p>
     <div class="eko-g">
       <label>PV sistemi ($/kWp)<input type="number" min="0" step="1" id="ePV" value="547"></label>
@@ -250,6 +292,8 @@ select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:
       <div class="fig" id="ekoFig" style="min-height:280px"><svg id="ekoSvg" role="img" aria-label="Sefer sayısına göre toplam maliyet"></svg></div>
       <div class="lej"><span><i style="background:var(--d1)"></i>A — peron çatısında PV</span><span><i style="background:var(--d2)"></i>B — hidrojenin tamamı dışarıdan</span></div>
       <p class="mut" style="margin:10px 0 0">Durak deposu: temsilî günlerde gereken birikim süresi × durağın günlük üretimi (en büyüğü). Elektrolizör gücü PV gücünün girilen yüzdesi kadardır; PV gücü bunu aştığında fazlası hidrojene dönüştürülemez ve üretim tablolarına da yansır. Basit geri ödeme: faiz, bakım-işletme ve verim kaybı dahil değildir. Karbon fiyatı: karbon vergisi veya emisyon ticaretinde 1 ton CO₂ için ödenen bedel; girilirse dışarıdan alınan gri hidrojenin salımı da maliyete eklenir.</p>
+<details class="dnk"><summary>Bu hesapta kullanılan denklemler</summary><div class="ac">Bir durağın yatırımı, kurulan ekipmanların birim fiyatlarıyla bulunur:</div><div class="eq"><i>C</i><sub>durak</sub> = <i>P</i><sub>kurulu</sub> · <i>c</i><sub>PV</sub> + <i>P</i><sub>EL</sub> · <i>c</i><sub>EL</sub> + <i>V</i><sub>depo</sub> · <i>c</i><sub>depo</sub> + <i>C</i><sub>komp</sub></div><div class="ac">Depo, en zor günde biriktirilmesi gereken hidrojeni alacak büyüklükte seçilir:</div><div class="eq"><i>V</i><sub>depo</sub> = max<sub>gün</sub> ( <i>n</i> · <i>M</i> )</div><div class="ac">İki sistemin yatırımı (yakıt hücresi ikisinde de var):</div><div class="eq"><i>A</i> = Σ <i>C</i><sub>durak</sub> + <i>C</i><sub>FC</sub><span class="ara"></span><i>B</i> = <i>C</i><sub>FC</sub><span class="ara"></span><i>C</i><sub>FC</sub> = <i>n</i><sub>FC</sub> · <i>P</i><sub>FC</sub> · <i>c</i><sub>FC</sub></div><div class="ac">Bir seferde ödenen hidrojen parası ve aradaki tasarruf:</div><div class="eq"><i>K</i><sub>A</sub> = <i>m</i><sub>dış</sub> · <i>c</i><sub>H₂</sub><span class="ara"></span><i>K</i><sub>B</sub> = 92 · <i>c</i><sub>H₂</sub><span class="ara"></span><i>T</i> = <i>K</i><sub>B</sub> − <i>K</i><sub>A</sub></div><div class="ac">Karbon fiyatı girilirse <i>c</i><sub>H₂</sub> yerine <i>c</i><sub>H₂</sub> + <i>EF</i> · <i>c</i><sub>CO₂</sub> / 1000 kullanılır. Geri ödeme, durak yatırımının 4 günün ortalama tasarrufuna bölünmesidir:</div><div class="eq">Geri ödeme (sefer) = <span class="fr"><span>Σ <i>C</i><sub>durak</sub></span><span><i>T</i><sub>ort</sub></span></span></div><dl class="sem"><dt>c<sub>PV</sub>, c<sub>EL</sub></dt><dd>PV ve elektrolizörün kW başına fiyatı</dd><dt>c<sub>depo</sub></dt><dd>durak deposunun kg başına fiyatı</dd><dt>C<sub>komp</sub></dt><dd>kompresör ve dolum (durak başına)</dd><dt>n<sub>FC</sub>, P<sub>FC</sub>, c<sub>FC</sub></dt><dd>yakıt hücresi adedi, birim gücü, kW başına fiyatı</dd><dt>c<sub>H₂</sub></dt><dd>dışarıdan alınan hidrojenin fiyatı ($/kg)</dd><dt>c<sub>CO₂</sub></dt><dd>karbon fiyatı ($/t CO₂)</dd></dl></details>
+
     </div>
   </div>
 </section>
@@ -259,7 +303,7 @@ details{background:var(--card);border:1px solid var(--line);border-radius:12px;p
 summary{cursor:pointer;font-weight:600;min-height:28px}
 details ul{margin:10px 0 0;padding-left:20px}details li{margin:4px 0}
 </style>
-<section class="band" style="padding-top:0">
+<section data-sekme="teknik" class="band" style="padding-top:0">
   <details>
     <summary>Kabuller ve denklemler</summary>
     <ul>
@@ -451,6 +495,7 @@ function eko(){
   if(!R)return;
   const p={};EKO.forEach(id=>p[id]=ev(id));const osm=document.getElementById("eOsm").checked;
   const hazir=p.ePV!==null&&p.eEL!==null&&p.eH2!==null;
+  {const L=[...new Set(olc.map(o=>o.L+" × "+o.W+" m"))].join(", ");document.getElementById("ekoAyar").textContent=`${L}; günler: ${gunler.map(adGun).join(", ")}.`;}
   document.getElementById("ekoBos").hidden=hazir;document.getElementById("ekoSon").hidden=!hazir;
   if(!hazir)return;
   const {N,M,gunSonuc}=R,top=sefer.reduce((a,b)=>a+b,0);
@@ -499,8 +544,12 @@ const ekoRo=new ResizeObserver(()=>ekoCiz());ekoRo.observe(document.getElementBy
 function ekoKaydet(){const r=ev("eELR");ELR=r&&r>0?r/100:1;const k={eOsm:document.getElementById("eOsm").checked};EKO.forEach(id=>k[id]=document.getElementById(id).value);try{localStorage.setItem("durak-eko-2",JSON.stringify(k))}catch(e){}yenile()}
 EKO.forEach(id=>document.getElementById(id).addEventListener("input",ekoKaydet));
 document.getElementById("eOsm").addEventListener("change",ekoKaydet);
+
+// --- sekmeler
+function sekmeAc(){const e=location.hash==="#ekonomik-analiz"?"ekonomi":"teknik";document.querySelectorAll("[data-sekme]").forEach(x=>x.hidden=x.dataset.sekme!==e);document.querySelectorAll(".sekmeler a").forEach(a=>{if(a.dataset.git===e)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});requestAnimationFrame(()=>{ciz();ekoCiz()})}
+window.addEventListener("hashchange",()=>{sekmeAc();const n=document.querySelector(".sekmeler");if(n&&window.scrollY>n.offsetTop)window.scrollTo({top:n.offsetTop})});
 let tumYuklendi=false;
-yenile();
+yenile();sekmeAc();
 Promise.all([...new Set(DOSYA)].map(f=>fetch(f+".json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{kaynak[f]=new Map(j.gunler.map((md,i)=>[md,{gti:j.gti[i],ta:j.ta[i]}]))}))).then(()=>{
   tumYuklendi=true;
   document.getElementById("yukDurum").textContent="Yılın herhangi bir gününü seçebilirsiniz. Her durak kendi Solcast verisiyle hesaplanır (Osmaneli için Bursa); yüklediğiniz dosya bunun yerine geçer.";
